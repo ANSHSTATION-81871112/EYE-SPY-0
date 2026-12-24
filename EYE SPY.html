@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EYE SPY - AI Vision</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #07111f;
+  color: white;
+  text-align: center;
+}
+
+header {
+  padding: 20px;
+  background: #101f33;
+  border-bottom: 2px solid #00d9ff;
+}
+
+header h1 {
+  color: #00d9ff;
+  font-size: 32px;
+  margin: 0;
+}
+
+header p {
+  color: #a9c2d9;
+}
+
+.container {
+  padding: 18px;
+  max-width: 700px;
+  margin: auto;
+}
+
+.camera-box {
+  position: relative;
+  width: 100%;
+  background: #000;
+  border: 2px solid #00d9ff;
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+video, canvas {
+  display: block;
+  width: 100%;
+}
+
+canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+button {
+  background: #00cfff;
+  border: none;
+  padding: 14px 25px;
+  margin: 10px 5px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+#status {
+  color: #00e6a0;
+  margin: 15px;
+}
+
+.result-box {
+  background: #12243a;
+  border-radius: 12px;
+  padding: 15px;
+  margin-top: 20px;
+  text-align: left;
+}
+
+.result-box h3 {
+  color: #00d9ff;
+  margin-top: 0;
+}
+
+.result-item {
+  padding: 10px;
+  border-bottom: 1px solid #31465d;
+}
+
+footer {
+  color: #8299b0;
+  padding: 20px;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>👁 EYE SPY</h1>
+  <p>AI Powered Object Recognition System</p>
+</header>
+
+<div class="container">
+
+  <h2>AI Vision Scanner</h2>
+  <p>Point your camera at an object to identify it.</p>
+
+  <div class="camera-box">
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <p id="status">Loading AI model...</p>
+
+  <button id="startBtn" onclick="startCamera()" disabled>
+    Start Camera
+  </button>
+
+  <button onclick="stopCamera()">
+    Stop Camera
+  </button>
+
+  <div class="result-box">
+    <h3>🔍 Detection Results</h3>
+    <div id="results">
+      No objects detected yet.
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  EYE SPY AI Vision | Powered by TensorFlow.js
+</footer>
+
+<script>
+
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const statusText = document.getElementById("status");
+const results = document.getElementById("results");
+const startBtn = document.getElementById("startBtn");
+
+let model = null;
+let stream = null;
+let scanning = false;
+let detecting = false;
+
+async function loadModel() {
+  try {
+    statusText.innerText = "Loading AI model...";
+
+    model = await cocoSsd.load();
+
+    statusText.innerText = "AI Ready! Start your camera.";
+    startBtn.disabled = false;
+
+  } catch (error) {
+    statusText.innerText = "Model loading failed. Check internet.";
+    console.error(error);
+  }
+}
+
+async function startCamera() {
+  try {
+    if (!model) return;
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" },
+      audio: false
+    });
+
+    video.srcObject = stream;
+
+    await new Promise(resolve => {
+      video.onloadedmetadata = resolve;
+    });
+
+    await video.play();
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    scanning = true;
+    statusText.innerText = "Camera active - Scanning objects";
+
+    scanObjects();
+
+  } catch (error) {
+    statusText.innerText =
+      "Camera error: Allow camera permission and use HTTPS.";
+    console.error(error);
+  }
+}
+
+async function scanObjects() {
+  if (!scanning || detecting) return;
+
+  if (video.readyState < 2) {
+    requestAnimationFrame(scanObjects);
+    return;
+  }
+
+  detecting = true;
+
+  try {
+    const predictions = await model.detect(video);
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    results.innerHTML = "";
+
+    if (predictions.length === 0) {
+      results.innerHTML = "No objects detected.";
+    }
+
+    predictions.forEach((item, index) => {
+
+      const [x, y, width, height] = item.bbox;
+
+      // Draw detection rectangle
+      ctx.strokeStyle = "#00ff99";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(x, y, width, height);
+
+      // Draw object label
+      ctx.fillStyle = "#00ff99";
+      ctx.font = "bold 20px Arial";
+
+      const label =
+        item.class + " " +
+        Math.round(item.score * 100) + "%";
+
+      ctx.fillText(label, x, Math.max(22, y - 8));
+
+      // Display result
+      const div = document.createElement("div");
+      div.className = "result-item";
+
+      const name = document.createElement("strong");
+      name.textContent = (index + 1) + ". " + item.class;
+
+      const confidence = document.createElement("div");
+      confidence.textContent =
+        "AI Confidence: " +
+        Math.round(item.score * 100) + "%";
+
+      div.append(name, confidence);
+      results.appendChild(div);
+    });
+
+  } catch (error) {
+    console.error(error);
+  }
+
+  detecting = false;
+
+  if (scanning) {
+    setTimeout(scanObjects, 150);
+  }
+}
+
+function stopCamera() {
+  scanning = false;
+
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+
+  video.srcObject = null;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  statusText.innerText = "Camera stopped.";
+}
+
+loadModel();
+
+</script>
+</body>
+</html>
