@@ -4,108 +4,305 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EYE SPY - AI Vision</title>
+<meta name="theme-color" content="#07111f">
+
+<title>EYE SPY AI - Vision Assistant</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd"></script>
 
 <style>
+:root {
+  --bg: #07111f;
+  --panel: #101f32;
+  --panel2: #152a42;
+  --cyan: #21d4fd;
+  --green: #31e6a0;
+  --muted: #8fa8c1;
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
-  background: #07111f;
+  background: var(--bg);
   color: white;
-  text-align: center;
+  font-family: Arial, sans-serif;
 }
 
 header {
-  padding: 20px;
-  background: #101f33;
-  border-bottom: 2px solid #00d9ff;
+  padding: 19px;
+  background: #0c1929;
+  border-bottom: 1px solid #203c55;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
-header h1 {
-  color: #00d9ff;
-  font-size: 32px;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  font-size: 30px;
+}
+
+.brand h1 {
   margin: 0;
+  font-size: 23px;
+  letter-spacing: 2px;
+  color: var(--cyan);
 }
 
-header p {
-  color: #a9c2d9;
+.brand small {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.status-badge {
+  color: var(--green);
+  border: 1px solid #226c58;
+  border-radius: 20px;
+  padding: 7px 11px;
+  font-size: 11px;
 }
 
 .container {
-  padding: 18px;
-  max-width: 700px;
+  width: 100%;
+  max-width: 900px;
   margin: auto;
+  padding: 20px;
+}
+
+.heading {
+  margin-bottom: 20px;
+}
+
+.heading h2 {
+  margin-bottom: 6px;
+  font-size: 25px;
+}
+
+.heading p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid #203a54;
+  border-radius: 17px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.card-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 13px;
+}
+
+.card-title h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.live {
+  color: var(--green);
+  font-size: 11px;
 }
 
 .camera-box {
   position: relative;
   width: 100%;
   background: #000;
-  border: 2px solid #00d9ff;
-  border-radius: 15px;
+  border-radius: 12px;
   overflow: hidden;
+  aspect-ratio: 4/3;
 }
 
-video, canvas {
-  display: block;
+video {
   width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 canvas {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.camera-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: var(--muted);
+  gap: 12px;
+}
+
+.camera-placeholder span {
+  font-size: 50px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
 }
 
 button {
-  background: #00cfff;
   border: none;
-  padding: 14px 25px;
-  margin: 10px 5px;
   border-radius: 10px;
-  font-size: 16px;
+  padding: 13px 17px;
   font-weight: bold;
+  font-size: 14px;
   cursor: pointer;
 }
 
 button:disabled {
-  opacity: 0.5;
+  opacity: .5;
+  cursor: not-allowed;
 }
 
-#status {
-  color: #00e6a0;
-  margin: 15px;
+.primary {
+  background: var(--cyan);
+  color: #06121f;
+  flex: 1;
 }
 
-.result-box {
-  background: #12243a;
+.secondary {
+  background: #243a53;
+  color: white;
+}
+
+.status-text {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.detection-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.object-item {
+  display: flex;
+  justify-content: space-between;
+  background: var(--panel2);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 14px;
+}
+
+.confidence {
+  color: var(--green);
+  font-weight: bold;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.chat {
+  min-height: 160px;
+  max-height: 270px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 5px 0;
+}
+
+.message {
+  padding: 12px;
   border-radius: 12px;
-  padding: 15px;
-  margin-top: 20px;
-  text-align: left;
+  max-width: 90%;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
-.result-box h3 {
-  color: #00d9ff;
-  margin-top: 0;
+.bot {
+  background: #19314a;
+  align-self: flex-start;
 }
 
-.result-item {
-  padding: 10px;
-  border-bottom: 1px solid #31465d;
+.user {
+  background: #075b76;
+  align-self: flex-end;
+}
+
+.ask-area {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ask-area input {
+  min-width: 0;
+  flex: 1;
+  background: #081522;
+  border: 1px solid #34516b;
+  border-radius: 10px;
+  padding: 13px;
+  color: white;
+  outline: none;
+  font-size: 14px;
+}
+
+.ask-area input:focus {
+  border-color: var(--cyan);
+}
+
+.ask-area button {
+  background: var(--cyan);
+  color: #07111f;
+}
+
+.suggestions {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-top: 12px;
+  padding-bottom: 5px;
+}
+
+.suggestion {
+  white-space: nowrap;
+  font-size: 11px;
+  padding: 9px 12px;
+  background: #21364d;
+  color: #c9eaff;
+  border-radius: 20px;
 }
 
 footer {
-  color: #8299b0;
-  padding: 20px;
-  font-size: 12px;
+  text-align: center;
+  color: #71879e;
+  padding: 25px;
+  font-size: 11px;
+}
+
+@media(max-width:480px) {
+  .container { padding: 13px; }
+  .heading h2 { font-size: 22px; }
+  .brand h1 { font-size: 20px; }
 }
 </style>
 </head>
@@ -113,41 +310,151 @@ footer {
 <body>
 
 <header>
-  <h1>👁 EYE SPY</h1>
-  <p>AI Powered Object Recognition System</p>
-</header>
-
-<div class="container">
-
-  <h2>AI Vision Scanner</h2>
-  <p>Point your camera at an object to identify it.</p>
-
-  <div class="camera-box">
-    <video id="video" autoplay playsinline muted></video>
-    <canvas id="canvas"></canvas>
-  </div>
-
-  <p id="status">Loading AI model...</p>
-
-  <button id="startBtn" onclick="startCamera()" disabled>
-    Start Camera
-  </button>
-
-  <button onclick="stopCamera()">
-    Stop Camera
-  </button>
-
-  <div class="result-box">
-    <h3>🔍 Detection Results</h3>
-    <div id="results">
-      No objects detected yet.
+  <div class="brand">
+    <div class="logo">👁️</div>
+    <div>
+      <h1>EYE SPY</h1>
+      <small>AI VISION ASSISTANT</small>
     </div>
   </div>
 
-</div>
+  <div class="status-badge" id="badge">
+    ● OFFLINE
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="heading">
+    <h2>See. Scan. Understand.</h2>
+    <p>Your personal AI-powered vision assistant.</p>
+  </section>
+
+  <!-- CAMERA -->
+
+  <section class="card">
+
+    <div class="card-title">
+      <h3>📷 Live Camera Scanner</h3>
+      <span class="live" id="liveStatus">STANDBY</span>
+    </div>
+
+    <div class="camera-box">
+
+      <video id="video"
+        autoplay playsinline muted></video>
+
+      <canvas id="canvas"></canvas>
+
+      <div class="camera-placeholder" id="placeholder">
+        <span>📷</span>
+        Camera is waiting to start
+      </div>
+
+    </div>
+
+    <div class="controls">
+      <button class="primary"
+        id="startBtn"
+        onclick="startCamera()" disabled>
+        Start Camera
+      </button>
+
+      <button class="secondary"
+        onclick="stopCamera()">
+        Stop Camera
+      </button>
+    </div>
+
+    <div class="status-text" id="status">
+      Loading AI model...
+    </div>
+
+  </section>
+
+  <!-- DETECTIONS -->
+
+  <section class="card">
+
+    <div class="card-title">
+      <h3>🔍 Detected Objects</h3>
+      <span class="live" id="objectCount">0 OBJECTS</span>
+    </div>
+
+    <div class="detection-list" id="results">
+      <div class="empty">
+        No objects detected yet.
+      </div>
+    </div>
+
+  </section>
+
+  <!-- AI CHAT -->
+
+  <section class="card">
+
+    <div class="card-title">
+      <h3>🤖 Ask EYE SPY AI</h3>
+      <span class="live">ASSISTANT</span>
+    </div>
+
+    <div class="chat" id="chat">
+
+      <div class="message bot">
+        Hello! I am EYE SPY. Start your camera and ask me
+        questions about the objects I can see.
+      </div>
+
+    </div>
+
+    <div class="ask-area">
+
+      <input id="question"
+        type="text"
+        placeholder="Ask me: What is it?"
+        onkeydown="if(event.key==='Enter') askAI()">
+
+      <button onclick="askAI()">ASK ➤</button>
+
+    </div>
+
+    <div class="suggestions">
+      <button class="suggestion"
+        onclick="quickAsk('What is it?')">
+        What is it?
+      </button>
+
+      <button class="suggestion"
+        onclick="quickAsk('What else can you see?')">
+        What else can you see?
+      </button>
+
+      <button class="suggestion"
+        onclick="quickAsk('What is it used for?')">
+        What is it used for?
+      </button>
+    </div>
+
+    <div class="controls">
+      <button class="secondary"
+        onclick="toggleVoice()"
+        id="voiceBtn">
+        🔊 Voice: ON
+      </button>
+
+      <button class="secondary"
+        onclick="clearChat()">
+        Clear Chat
+      </button>
+    </div>
+
+  </section>
+
+</main>
 
 <footer>
-  EYE SPY AI Vision | Powered by TensorFlow.js
+  EYE SPY AI VISION 2.0<br>
+  Powered by TensorFlow.js and COCO-SSD
 </footer>
 
 <script>
@@ -158,35 +465,128 @@ const ctx = canvas.getContext("2d");
 
 const statusText = document.getElementById("status");
 const results = document.getElementById("results");
-const startBtn = document.getElementById("startBtn");
+const chat = document.getElementById("chat");
 
 let model = null;
 let stream = null;
 let scanning = false;
 let detecting = false;
+let voiceEnabled = true;
+let predictions = [];
+let lastDetections = [];
+
+// OBJECT INFORMATION DATABASE
+
+const descriptions = {
+
+  person: "A human being. People can communicate, learn and perform many activities.",
+
+  bottle: "A bottle is a container used to store liquids such as water and juice.",
+
+  cup: "A cup is a small container commonly used for drinking beverages.",
+
+  book: "A book is a collection of written or printed pages used for reading and learning.",
+
+  laptop: "A laptop is a portable computer used for work, study and entertainment.",
+
+  cell_phone: "A mobile phone is a portable electronic device used for communication and digital activities.",
+
+  chair: "A chair is a piece of furniture designed for sitting.",
+
+  table: "A table is furniture with a flat surface used for placing objects or working.",
+
+  keyboard: "A keyboard is an input device used to type letters, numbers and commands into a computer.",
+
+  mouse: "A computer mouse is a pointing device used to control a cursor.",
+
+  backpack: "A backpack is a bag carried on the back to transport books and other belongings.",
+
+  clock: "A clock is a device used to measure and display time.",
+
+  tv: "A television displays video and audio for entertainment and information.",
+
+  remote: "A remote control is used to operate electronic devices from a distance.",
+
+  bottle: "A bottle is a container used for storing liquids.",
+
+  banana: "A banana is an edible fruit that grows in clusters.",
+
+  apple: "An apple is a fruit that grows on trees.",
+
+  orange: "An orange is a citrus fruit.",
+
+  bicycle: "A bicycle is a two-wheeled vehicle powered by pedalling.",
+
+  car: "A car is a motor vehicle used for transportation.",
+
+  motorcycle: "A motorcycle is a two-wheeled motor vehicle.",
+
+  dog: "A dog is a domesticated animal often kept as a companion.",
+
+  cat: "A cat is a small domesticated animal.",
+
+  bird: "A bird is a feathered animal with a beak and wings.",
+
+  scissors: "Scissors are a cutting tool with two blades.",
+
+  umbrella: "An umbrella protects people from rain and sunlight.",
+
+  potted_plant: "A potted plant is a plant growing inside a container.",
+
+  suitcase: "A suitcase is a container used for carrying belongings while travelling.",
+
+  microwave: "A microwave oven heats food using electromagnetic waves.",
+
+  refrigerator: "A refrigerator keeps food and drinks cool."
+};
+
+// LOAD AI MODEL
 
 async function loadModel() {
+
   try {
-    statusText.innerText = "Loading AI model...";
+
+    statusText.innerText = "Loading AI vision engine...";
+
+    await tf.ready();
 
     model = await cocoSsd.load();
 
-    statusText.innerText = "AI Ready! Start your camera.";
-    startBtn.disabled = false;
+    statusText.innerText =
+      "AI ready! Start your camera.";
 
-  } catch (error) {
-    statusText.innerText = "Model loading failed. Check internet.";
+    document.getElementById("startBtn").disabled = false;
+
+    document.getElementById("badge").innerText =
+      "● AI READY";
+
+  } catch(error) {
+
+    statusText.innerText =
+      "Could not load AI. Check your internet connection.";
+
     console.error(error);
+
   }
+
 }
 
+// START CAMERA
+
 async function startCamera() {
+
+  if(!model) return;
+
   try {
-    if (!model) return;
 
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "environment" },
+
+      video: {
+        facingMode: { ideal: "environment" }
+      },
+
       audio: false
+
     });
 
     video.srcObject = stream;
@@ -201,100 +601,389 @@ async function startCamera() {
     canvas.height = video.videoHeight;
 
     scanning = true;
-    statusText.innerText = "Camera active - Scanning objects";
+
+    document.getElementById("placeholder").style.display =
+      "none";
+
+    document.getElementById("liveStatus").innerText =
+      "● SCANNING";
+
+    document.getElementById("badge").innerText =
+      "● CAMERA ON";
+
+    statusText.innerText =
+      "AI is scanning your surroundings...";
 
     scanObjects();
 
-  } catch (error) {
+  } catch(error) {
+
     statusText.innerText =
-      "Camera error: Allow camera permission and use HTTPS.";
+      "Camera unavailable. Check Chrome permissions and HTTPS.";
+
     console.error(error);
+
   }
+
 }
 
-async function scanObjects() {
-  if (!scanning || detecting) return;
+// STOP CAMERA
 
-  if (video.readyState < 2) {
-    requestAnimationFrame(scanObjects);
+function stopCamera() {
+
+  scanning = false;
+
+  if(stream) {
+
+    stream.getTracks().forEach(track => track.stop());
+
+    stream = null;
+
+  }
+
+  video.srcObject = null;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  document.getElementById("placeholder").style.display =
+    "flex";
+
+  document.getElementById("liveStatus").innerText =
+    "STANDBY";
+
+  document.getElementById("badge").innerText =
+    "● AI READY";
+
+  statusText.innerText = "Camera stopped.";
+
+}
+
+// SCAN OBJECTS
+
+async function scanObjects() {
+
+  if(!scanning || detecting) return;
+
+  if(video.readyState < 2) {
+
+    setTimeout(scanObjects, 100);
+
     return;
+
   }
 
   detecting = true;
 
   try {
-    const predictions = await model.detect(video);
+
+    predictions = await model.detect(video);
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+    const found = predictions.filter(
+      item => item.score >= 0.50
+    );
+
+    lastDetections = found;
+
     results.innerHTML = "";
 
-    if (predictions.length === 0) {
-      results.innerHTML = "No objects detected.";
-    }
+    found.forEach((item, index) => {
 
-    predictions.forEach((item, index) => {
+      const [x,y,w,h] = item.bbox;
 
-      const [x, y, width, height] = item.bbox;
+      // Draw object detection box
 
-      // Draw detection rectangle
-      ctx.strokeStyle = "#00ff99";
+      ctx.strokeStyle = "#21d4fd";
       ctx.lineWidth = 4;
-      ctx.strokeRect(x, y, width, height);
 
-      // Draw object label
-      ctx.fillStyle = "#00ff99";
-      ctx.font = "bold 20px Arial";
+      ctx.strokeRect(x,y,w,h);
+
+      // Draw label background
 
       const label =
         item.class + " " +
         Math.round(item.score * 100) + "%";
 
-      ctx.fillText(label, x, Math.max(22, y - 8));
+      ctx.font = "bold 17px Arial";
 
-      // Display result
-      const div = document.createElement("div");
-      div.className = "result-item";
+      const labelWidth =
+        ctx.measureText(label).width + 14;
 
-      const name = document.createElement("strong");
-      name.textContent = (index + 1) + ". " + item.class;
+      ctx.fillStyle = "#21d4fd";
 
-      const confidence = document.createElement("div");
+      ctx.fillRect(
+        x,
+        Math.max(0,y-29),
+        labelWidth,
+        27
+      );
+
+      ctx.fillStyle = "#07111f";
+
+      ctx.fillText(
+        label,
+        x+7,
+        Math.max(19,y-10)
+      );
+
+      // Display results
+
+      const row = document.createElement("div");
+
+      row.className = "object-item";
+
+      const name = document.createElement("span");
+
+      name.textContent =
+        (index+1) + ". " + item.class;
+
+      const confidence =
+        document.createElement("span");
+
+      confidence.className = "confidence";
+
       confidence.textContent =
-        "AI Confidence: " +
-        Math.round(item.score * 100) + "%";
+        Math.round(item.score*100) + "%";
 
-      div.append(name, confidence);
-      results.appendChild(div);
+      row.append(name,confidence);
+
+      results.appendChild(row);
+
     });
 
-  } catch (error) {
+    document.getElementById("objectCount").innerText =
+      found.length + " OBJECTS";
+
+    if(found.length === 0) {
+
+      results.innerHTML =
+        '<div class="empty">No recognizable objects detected. Try moving the camera.</div>';
+
+    }
+
+  } catch(error) {
+
     console.error(error);
+
   }
 
   detecting = false;
 
-  if (scanning) {
-    setTimeout(scanObjects, 150);
-  }
-}
+  if(scanning) {
 
-function stopCamera() {
-  scanning = false;
+    setTimeout(scanObjects, 250);
 
-  if (stream) {
-    stream.getTracks().forEach(track => track.stop());
-    stream = null;
   }
 
-  video.srcObject = null;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  statusText.innerText = "Camera stopped.";
 }
+
+// CHAT SYSTEM
+
+function addMessage(text,type) {
+
+  const message = document.createElement("div");
+
+  message.className = "message " + type;
+
+  message.textContent = text;
+
+  chat.appendChild(message);
+
+  chat.scrollTop = chat.scrollHeight;
+
+}
+
+// ASK AI
+
+function askAI() {
+
+  const input = document.getElementById("question");
+
+  const question = input.value.trim();
+
+  if(!question) return;
+
+  addMessage(question,"user");
+
+  input.value = "";
+
+  const answer = generateAnswer(question);
+
+  setTimeout(() => {
+
+    addMessage(answer,"bot");
+
+    if(voiceEnabled) speak(answer);
+
+  },300);
+
+}
+
+// QUICK QUESTIONS
+
+function quickAsk(text) {
+
+  document.getElementById("question").value = text;
+
+  askAI();
+
+}
+
+// ANSWER GENERATOR
+
+function generateAnswer(question) {
+
+  const q = question.toLowerCase();
+
+  const objects = lastDetections;
+
+  if(objects.length === 0) {
+
+    return "I cannot see a recognizable object right now. Please start your camera and place an object in front of it.";
+
+  }
+
+  const top = objects[0];
+
+  const name = top.class.replace(/_/g," ");
+
+  const confidence = Math.round(top.score*100);
+
+  const description =
+    descriptions[top.class] ||
+    "This is an object identified by my AI vision model. I can recognize its name, but I do not have a detailed description for it.";
+
+  if(
+    q.includes("what is it") ||
+    q.includes("identify") ||
+    q.includes("name") ||
+    q.includes("what am i seeing") ||
+    q.includes("what's this")
+  ) {
+
+    return "It is a " + name +
+      ". I detected it through your camera with " +
+      confidence + "% confidence. " + description;
+
+  }
+
+  if(
+    q.includes("what else") ||
+    q.includes("other object") ||
+    q.includes("how many") ||
+    q.includes("see")
+  ) {
+
+    const names = objects.map(
+      item => item.class.replace(/_/g," ")
+    );
+
+    return "I can currently detect " +
+      objects.length + " object(s): " +
+      names.join(", ") + ".";
+
+  }
+
+  if(
+    q.includes("used for") ||
+    q.includes("function") ||
+    q.includes("purpose")
+  ) {
+
+    return "You are looking at a " + name +
+      ". " + description;
+
+  }
+
+  if(
+    q.includes("confidence") ||
+    q.includes("accurate") ||
+    q.includes("sure")
+  ) {
+
+    return "My model currently identifies the " +
+      name + " with " + confidence +
+      "% confidence. This is a model score, not a guarantee of correctness.";
+
+  }
+
+  if(
+    q.includes("hello") ||
+    q.includes("hi ")
+  ) {
+
+    return "Hello! I am EYE SPY. I can currently see a " +
+      name + ". Ask me about it!";
+
+  }
+
+  if(
+    q.includes("thank")
+  ) {
+
+    return "You're welcome! Keep exploring with EYE SPY.";
+
+  }
+
+  return "I can currently see a " + name +
+    ". " + description +
+    " Try asking me: What is it? What is it used for? Or what else can you see?";
+
+}
+
+// VOICE OUTPUT
+
+function speak(text) {
+
+  if(!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+
+  const speech =
+    new SpeechSynthesisUtterance(text);
+
+  speech.lang = "en-US";
+
+  speech.rate = 1;
+
+  window.speechSynthesis.speak(speech);
+
+}
+
+// VOICE CONTROL
+
+function toggleVoice() {
+
+  voiceEnabled = !voiceEnabled;
+
+  document.getElementById("voiceBtn").innerText =
+    voiceEnabled ? "🔊 Voice: ON" : "🔇 Voice: OFF";
+
+  if(!voiceEnabled && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+
+}
+
+// CLEAR CHAT
+
+function clearChat() {
+
+  chat.innerHTML = "";
+
+  addMessage(
+    "Chat cleared. I am ready for your next question!",
+    "bot"
+  );
+
+}
+
+// INITIALIZE
 
 loadModel();
 
 </script>
+
 </body>
 </html>
